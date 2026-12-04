@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Math Race — Animal Racetrack Math Game (K–7)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =========================================================
+         SCREEN 1: AVATAR COLORING STUDIO & RACE SETUP
+         ========================================================= -->
+    <section id="screen-studio" class="screen active" aria-label="Avatar Coloring Studio and Race Setup">
+      <header class="top-bar">
+        <div class="brand">
+          <span class="brand-flag" aria-hidden="true">🏁</span>
+          <div>
+            <h1>Math Race</h1>
+            <p class="brand-sub">Color your racer, pick your grade &amp; beat the clock!</p>
+          </div>
+        </div>
+        <div class="top-bar-actions">
+          <button type="button" id="btn-open-leaderboard" class="btn-pill btn-gold">🏆 Leaderboard</button>
+          <button type="button" id="btn-sound-studio" class="btn-pill btn-ghost" aria-label="Toggle sound">🔊 Sound</button>
+        </div>
+      </header>
+
+      <main class="studio-grid">
+        <!-- Left Panel: Animal Picker & Tap-to-Color Studio -->
+        <div class="panel studio-panel">
+          <div class="panel-header">
+            <h2>1. Pick &amp; Color Your Animal</h2>
+            <div class="studio-tools">
+              <button type="button" id="btn-randomize" class="btn-mini btn-accent">🎲 Surprise Me!</button>
+              <button type="button" id="btn-reset-colors" class="btn-mini btn-subtle">↩ Reset</button>
+            </div>
+          </div>
+
+          <div id="animal-picker" class="animal-picker" role="group" aria-label="Choose an animal avatar"></div>
+
+          <div class="avatar-stage-card">
+            <div class="stage-meta">
+              <span id="racer-title" class="racer-title">Dash the Cheetah</span>
+              <span id="paint-zone-hint" class="paint-zone-hint">👆 Tap any part of your animal to color it!</span>
+            </div>
+            <div id="avatar-canvas" class="avatar-canvas" aria-label="Interactive animal coloring canvas"></div>
+            <div id="zone-chips" class="zone-chips" aria-label="Quick body part color buttons"></div>
+          </div>
+
+          <div class="palette-section">
+            <div class="section-label">
+              <span>🖍️ Pick a Color</span>
+              <span class="active-crayon-label">Active: <span id="active-crayon-dot" class="active-crayon-dot"></span></span>
+            </div>
+            <div id="color-palette" class="color-palette" role="group" aria-label="Crayon color palette"></div>
+          </div>
+
+          <div class="accessory-section">
+            <div class="section-label">
+              <span>✨ Gear &amp; Accessories <small>(tap gear on animal to color too!)</small></span>
+            </div>
+            <div id="accessory-bar" class="accessory-bar" role="group" aria-label="Toggle accessories"></div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Player Name, Grade Level, Topics, Timer & Start -->
+        <div class="panel setup-panel">
+          <div class="setup-block name-block">
+            <label for="player-name-input" class="name-label">
+              <span>🏷️ Racer Name <small>(optional — shown on leaderboard)</small></span>
+            </label>
+            <input
+              type="text"
+              id="player-name-input"
+              class="name-input"
+              maxlength="24"
+              placeholder="Leave blank to use animal name"
+              autocomplete="off"
+            >
+          </div>
+
+          <div class="setup-block">
+            <h2>2. Choose Grade Level</h2>
+            <div id="grade-picker" class="grade-picker" role="group" aria-label="Grade level from Kindergarten to 7th grade"></div>
+            <p id="grade-description" class="grade-description"></p>
+          </div>
+
+          <div class="setup-block">
+            <div class="section-label">
+              <span>🎯 Focus Topic <small>(optional)</small></span>
+            </div>
+            <div id="topic-picker" class="topic-picker" role="group" aria-label="Choose all topics or focus on one topic"></div>
+          </div>
+
+          <div class="setup-block">
+            <h2>3. Race Timer</h2>
+            <div id="duration-picker" class="duration-picker" role="group" aria-label="Race duration"></div>
+          </div>
+
+          <div class="turbo-callout">
+            <div class="turbo-callout-icon" aria-hidden="true">🔥</div>
+            <div>
+              <strong>Turbo Streak Boosts!</strong>
+              <p>Solve <strong>3 in a row</strong> to trigger rainbow Turbo Speed (+1.5× forward leap). Miss one? Just wobble &amp; try again!</p>
+            </div>
+          </div>
+
+          <button type="button" id="btn-start-race" class="btn-start-race">
+            🏁 START RACE!
+          </button>
+        </div>
+      </main>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 2: ACTIVE RACE
+         ========================================================= -->
+    <section id="screen-race" class="screen" aria-label="Math Race Track">
+      <header class="race-hud">
+        <div class="hud-left">
+          <button type="button" id="btn-quit-race" class="btn-pill btn-subtle">← Studio</button>
+          <span id="hud-grade" class="hud-badge">2nd Grade</span>
+        </div>
+
+        <div class="hud-center">
+          <div class="progress-wrap" aria-label="Race progress">
+            <div class="progress-track">
+              <div id="hud-progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="progress-meta">
+              <span id="hud-progress-text">0% to Finish</span>
+              <span id="hud-streak" class="hud-streak">⚡ 3 in a row = TURBO!</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="timer-pill" aria-live="off">
+            <span aria-hidden="true">⏱️</span>
+            <span id="hud-timer" class="hud-timer">3:00</span>
+          </div>
+          <button type="button" id="btn-pause-race" class="btn-pill btn-subtle" title="Pause race (P)" aria-label="Pause race">⏸ Pause</button>
+          <button type="button" id="btn-sound-race" class="btn-pill btn-ghost" aria-label="Toggle sound">🔊 Sound</button>
+        </div>
+      </header>
+
+      <!-- Animated Racetrack Stage -->
+      <div id="race-stage" class="race-stage" aria-label="Animated animal racetrack"></div>
+
+      <!-- Problem & Typed Answer Station -->
+      <div class="play-station">
+        <div class="problem-panel">
+          <div class="problem-top-row">
+            <span id="problem-topic" class="topic-badge">Addition</span>
+            <button type="button" id="btn-hint" class="btn-hint" title="Keyboard shortcut: H">💡 Need a Hint?</button>
+          </div>
+
+          <div id="problem-visual" class="problem-visual"></div>
+          <div id="problem-prompt" class="problem-prompt">3 + 4 = ?</div>
+          <div id="input-format-hint" class="input-format-hint"></div>
+          <div id="problem-hint-box" class="problem-hint-box" aria-live="polite"></div>
+          <div id="race-feedback" class="race-feedback" aria-live="polite"></div>
+        </div>
+
+        <div class="answer-panel">
+          <div class="answer-input-wrap">
+            <input
+              type="text"
+              id="answer-display"
+              class="answer-display"
+              placeholder="Type answer..."
+              readonly
+              aria-label="Your typed math answer"
+            >
+            <span class="keyboard-tip">⌨️ Type on keyboard + Enter, or tap below (P to pause)</span>
+          </div>
+
+          <div id="race-keypad" class="race-keypad" role="group" aria-label="Number keypad">
+            <button type="button" class="k-btn" data-key="1">1</button>
+            <button type="button" class="k-btn" data-key="2">2</button>
+            <button type="button" class="k-btn" data-key="3">3</button>
+            <button type="button" class="k-btn" data-key="4">4</button>
+            <button type="button" class="k-btn" data-key="5">5</button>
+            <button type="button" class="k-btn" data-key="6">6</button>
+            <button type="button" class="k-btn" data-key="7">7</button>
+            <button type="button" class="k-btn" data-key="8">8</button>
+            <button type="button" class="k-btn" data-key="9">9</button>
+
+            <button type="button" id="key-back" class="k-btn k-util" aria-label="Backspace">⌫</button>
+            <button type="button" class="k-btn" data-key="0">0</button>
+            <button type="button" id="key-go" class="k-btn k-go" disabled>GO! ↵</button>
+
+            <div id="keypad-extras" class="keypad-extras">
+              <button type="button" id="key-minus" class="k-btn k-extra" data-key="-" hidden>− (neg)</button>
+              <button type="button" id="key-dot" class="k-btn k-extra" data-key="." hidden>. (dec)</button>
+              <button type="button" id="key-slash" class="k-btn k-extra" data-key="/" hidden>/ (frac)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-2-1-GO! Start Overlay -->
+      <div id="countdown-overlay" class="countdown-overlay" aria-live="assertive">
+        <div id="countdown-number" class="countdown-number">3</div>
+      </div>
+
+      <!-- Pause Overlay (masks problem while timer is frozen) -->
+      <div id="pause-overlay" class="pause-overlay" role="dialog" aria-modal="true" aria-label="Race Paused">
+        <div class="pause-card">
+          <div class="pause-icon" aria-hidden="true">⏸️</div>
+          <h2>Race Paused</h2>
+          <p>The clock is frozen and the math problem is tucked away.</p>
+          <div class="pause-actions">
+            <button type="button" id="btn-resume-race" class="btn-start-race">▶ Resume Race</button>
+            <button type="button" id="btn-pause-restart" class="btn-secondary-lg">🔄 Restart Race</button>
+            <button type="button" id="btn-pause-studio" class="btn-secondary-lg">← Back to Studio</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 3: FINISH / RESULTS CELEBRATION
+         ========================================================= -->
+    <section id="screen-results" class="screen" aria-label="Race Results">
+      <div class="results-card">
+        <div id="results-badge" class="results-badge won">🏆 FINISH LINE CHAMPION</div>
+        <h2 id="results-heading" class="results-heading">You Crossed the Finish Line!</h2>
+        <p id="results-subtitle" class="results-subtitle"></p>
+
+        <div id="results-avatar" class="results-avatar"></div>
+        <div id="results-stats" class="results-stats"></div>
+
+        <!-- Problems to Remember Recap -->
+        <div id="results-recap" class="results-recap"></div>
+
+        <!-- Embedded Local Leaderboard (Top 5 for this Grade + Timer) -->
+        <div id="results-leaderboard" class="results-leaderboard"></div>
+
+        <div class="results-actions">
+          <button type="button" id="btn-race-again" class="btn-start-race">🏁 Race Again!</button>
+          <button type="button" id="btn-back-studio" class="btn-secondary-lg">🎨 Change Avatar or Grade</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MODAL: FULL LOCAL BROWSER LEADERBOARD
+         ========================================================= -->
+    <div id="leaderboard-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Local Leaderboard">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <h2>🏆 Local Leaderboard</h2>
+            <p class="modal-sub">Saved right in this browser — fastest finish times rank first!</p>
+          </div>
+          <button type="button" id="btn-close-leaderboard" class="btn-icon-close" aria-label="Close leaderboard">✕</button>
+        </div>
+
+        <div class="lb-filters">
+          <div id="lb-grade-filters" class="lb-filter-row" role="group" aria-label="Filter by grade"></div>
+          <div id="lb-duration-filters" class="lb-filter-row" role="group" aria-label="Filter by race timer"></div>
+        </div>
+
+        <div class="lb-columns" aria-hidden="true">
+          <span>Rank</span>
+          <span>Racer</span>
+          <span>Time</span>
+          <span>Acc</span>
+          <span>Streak</span>
+        </div>
+        <div id="lb-modal-list" class="lb-list lb-modal-list"></div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-lb-clear" class="btn-mini btn-danger-subtle">🗑️ Clear Shown</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="avatars.js"></script>
+  <script src="math_engine.js"></script>
+  <script src="audio.js"></script>
+  <script src="track.js"></script>
+  <script src="leaderboard.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
